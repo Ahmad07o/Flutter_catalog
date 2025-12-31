@@ -1,19 +1,63 @@
-import 'package:flutter/material.dart';
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'dart:convert';
 
-class HomePage extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_catalog/models/catalog.dart';
+import 'package:flutter_catalog/widget/Home_widgets/Catalog_header.dart';
+import 'package:flutter_catalog/widget/Home_widgets/catalog_list.dart';
+import 'package:flutter_catalog/widget/themes.dart';
+import 'package:velocity_x/velocity_x.dart';
+
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  loadData() async {
+    await Future.delayed(Duration(seconds: 2));
+    var catalogJson = await rootBundle.loadString("assets/files/catalog.json");
+    var decodedData = jsonDecode(catalogJson);
+    final productsData = decodedData["products"];
+    List<Item> list = List.from(
+      productsData,
+    ).map<Item>((item) => Item.fromMap(item)).toList();
+    setState(() {
+      CatalogModel.items = list;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        appBar: AppBar(title: Text("App title"), backgroundColor: Colors.blue),
-        body: Material(
-          child: Material(
-            child: Center(child: Container(child: Text("Hello boys"))),
+        backgroundColor: MyTheme.creamColor,
+        body: SafeArea(
+          child: Container(
+            padding: Vx.m32,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CatalogHeader(),
+                if (CatalogModel.items != null && CatalogModel.items.isNotEmpty)
+                  CatalogList().expand()
+                else
+                  Center(
+                    child: CircularProgressIndicator().centered().expand(),
+                  ),
+              ],
+            ),
           ),
         ),
-        drawer: Drawer(),
       ),
     );
   }
